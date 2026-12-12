@@ -35,7 +35,7 @@ jobs:
           echo "::error::$GITHUB_REF_NAME ($GITHUB_SHA) is not on main"; exit 1; }
 
     - name: Install tools
-      uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
+      uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
 
     - name: Run GoReleaser
       run: mise exec -- goreleaser release --clean
