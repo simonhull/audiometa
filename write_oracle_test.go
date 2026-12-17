@@ -160,7 +160,10 @@ func TestWriteOracle(t *testing.T) { //nolint:cyclop,gocognit,gocyclo // one wal
 					} else if err != nil {
 						t.Fatalf("WriteTo: %v", err)
 					}
-					out := filepath.Join(t.TempDir(), filepath.Base(tc.path))
+					// The oracles read the written file from the artifact
+					// directory, which go test -artifacts keeps for a look
+					// at what an oracle refused.
+					out := filepath.Join(t.ArtifactDir(), filepath.Base(tc.path))
 					if err := os.WriteFile(out, buf.Bytes(), 0o600); err != nil {
 						t.Fatal(err)
 					}
