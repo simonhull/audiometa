@@ -2,7 +2,6 @@ package m4a
 
 import (
 	"bytes"
-	"context"
 	"encoding/binary"
 	"testing"
 	"time"
@@ -20,7 +19,7 @@ func m4bFtyp() []byte {
 
 func parseBytes(t *testing.T, data []byte) *types.File {
 	t.Helper()
-	file, err := (&parser{}).Parse(context.Background(), bytes.NewReader(data), int64(len(data)), "untagged.m4b")
+	file, err := (&parser{}).Parse(t.Context(), bytes.NewReader(data), int64(len(data)), "untagged.m4b")
 	if err != nil {
 		t.Fatalf("Parse failed: %v", err)
 	}

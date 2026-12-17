@@ -116,11 +116,11 @@ func TestReadLayoutRefusals(t *testing.T) {
 	}
 	for _, tt := range tests {
 		_, err := layoutOf(t, tt.file)
-		var ce *types.CorruptedFileError
+		_, corrupt := errors.AsType[*types.CorruptedFileError](err)
 		switch {
 		case err == nil:
 			t.Errorf("%s: no error", tt.name)
-		case tt.corrupt && !errors.As(err, &ce):
+		case tt.corrupt && !corrupt:
 			t.Errorf("%s: err = %v, want *CorruptedFileError", tt.name, err)
 		case tt.unsup && !errors.Is(err, types.ErrUnsupportedWrite):
 			t.Errorf("%s: err = %v, want ErrUnsupportedWrite", tt.name, err)

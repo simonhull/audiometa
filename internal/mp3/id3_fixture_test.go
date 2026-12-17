@@ -2,7 +2,6 @@ package mp3
 
 import (
 	"bytes"
-	"context"
 	"encoding/binary"
 	"slices"
 	"testing"
@@ -63,7 +62,7 @@ func chapFrameBody(elementID string, subframes ...[]byte) []byte {
 // parseBytes runs the full MP3 parser (dispatch included) over data.
 func parseBytes(t *testing.T, data []byte) *types.File {
 	t.Helper()
-	f, err := (&parser{}).Parse(context.Background(), bytes.NewReader(data), int64(len(data)), "test.mp3")
+	f, err := (&parser{}).Parse(t.Context(), bytes.NewReader(data), int64(len(data)), "test.mp3")
 	if err != nil {
 		t.Fatalf("Parse: %v", err)
 	}

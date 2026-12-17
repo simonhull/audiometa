@@ -2,7 +2,6 @@ package flac
 
 import (
 	"bytes"
-	"context"
 	"slices"
 	"strings"
 	"testing"
@@ -18,7 +17,7 @@ func TestParse_CommentsAreCapped(t *testing.T) {
 	var f *types.File
 	testbudget.Check(t, testbudget.For(testbudget.Read, types.FormatFLAC), len(data), "Parse", func() {
 		var err error
-		f, err = (&parser{}).Parse(context.Background(), bytes.NewReader(data), int64(len(data)), "x.flac")
+		f, err = (&parser{}).Parse(t.Context(), bytes.NewReader(data), int64(len(data)), "x.flac")
 		if err != nil {
 			t.Fatal(err)
 		}

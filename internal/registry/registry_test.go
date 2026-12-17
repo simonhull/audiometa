@@ -93,7 +93,7 @@ func TestArtworkExtractorInterface(t *testing.T) {
 		t.Fatal("Parser should implement ArtworkExtractor")
 	}
 
-	artworks, err := ae.ExtractArtwork(context.Background(), nil, 0, "test.mp3")
+	artworks, err := ae.ExtractArtwork(t.Context(), nil, 0, "test.mp3")
 	if err != nil {
 		t.Errorf("ExtractArtwork() error = %v", err)
 	}

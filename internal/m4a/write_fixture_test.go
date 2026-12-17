@@ -335,7 +335,7 @@ func tryTags(t *testing.T, src []byte, mutate func(*types.Tags), art ...types.Ar
 // artworkOf extracts data's artwork.
 func artworkOf(t *testing.T, data []byte) []types.Artwork {
 	t.Helper()
-	art, err := (&parser{}).ExtractArtwork(context.Background(), bytes.NewReader(data), int64(len(data)), "t.m4a")
+	art, err := (&parser{}).ExtractArtwork(t.Context(), bytes.NewReader(data), int64(len(data)), "t.m4a")
 	if err != nil {
 		t.Fatalf("ExtractArtwork: %v", err)
 	}

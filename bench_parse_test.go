@@ -95,7 +95,7 @@ func TestBenchFixturesParse(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			pf, err := openReader(context.Background(), bytes.NewReader(data), int64(len(data)), name)
+			pf, err := openReader(t.Context(), bytes.NewReader(data), int64(len(data)), name)
 			if err != nil {
 				t.Fatalf("open: %v", err)
 			}

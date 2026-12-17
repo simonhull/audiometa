@@ -28,7 +28,7 @@ func TestWriter_Registered(t *testing.T) {
 // layoutOf plans a write of src with mutate applied.
 func layoutOf(t *testing.T, src []byte, mutate func(*types.Tags)) *layout {
 	t.Helper()
-	l, err := planWrite(context.Background(), srOf(src), int64(len(src)), editsFor(t, src, mutate))
+	l, err := planWrite(t.Context(), srOf(src), int64(len(src)), editsFor(t, src, mutate))
 	if err != nil {
 		t.Fatalf("planWrite: %v", err)
 	}
@@ -239,7 +239,7 @@ func TestLayout_OffsetIntoRegionRefusedEveryPlacement(t *testing.T) {
 				if _, err := tryTags(t, src, tt.mutate); !errors.Is(err, types.ErrUnsupportedWrite) {
 					t.Errorf("offset %d: WriteFile err = %v, want ErrUnsupportedWrite", o, err)
 				}
-				_, err := (&writer{}).InPlacePatch(context.Background(), bytes.NewReader(src), int64(len(src)), editsFor(t, src, tt.mutate))
+				_, err := (&writer{}).InPlacePatch(t.Context(), bytes.NewReader(src), int64(len(src)), editsFor(t, src, tt.mutate))
 				if !errors.Is(err, types.ErrUnsupportedWrite) {
 					t.Errorf("offset %d: InPlacePatch err = %v, want ErrUnsupportedWrite", o, err)
 				}
@@ -311,7 +311,7 @@ func isCorrupted(err error) bool {
 // digestOf returns the writer's audio digest of data.
 func digestOf(t *testing.T, data []byte) []byte {
 	t.Helper()
-	d, err := (&writer{}).AudioDigest(context.Background(), bytes.NewReader(data), int64(len(data)))
+	d, err := (&writer{}).AudioDigest(t.Context(), bytes.NewReader(data), int64(len(data)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -324,7 +324,7 @@ func TestWriter_InPlaceEqualsFullRewrite(t *testing.T) {
 		src := titled(faststart)
 		edits := editsFor(t, src, growTitle(-10))
 		full := writeBytes(t, src, edits)
-		p, err := (&writer{}).InPlacePatch(context.Background(), bytes.NewReader(src), int64(len(src)), edits)
+		p, err := (&writer{}).InPlacePatch(t.Context(), bytes.NewReader(src), int64(len(src)), edits)
 		if err != nil || p == nil {
 			t.Fatalf("faststart %v: InPlacePatch = %+v, err %v; want a patch", faststart, p, err)
 		}
@@ -339,7 +339,7 @@ func TestWriter_InPlaceEqualsFullRewrite(t *testing.T) {
 func TestWriter_InPlaceNotOK(t *testing.T) {
 	t.Parallel()
 	for _, src := range [][]byte{titled(true), titled(false)} {
-		p, err := (&writer{}).InPlacePatch(context.Background(), bytes.NewReader(src), int64(len(src)), editsFor(t, src, growTitle(100)))
+		p, err := (&writer{}).InPlacePatch(t.Context(), bytes.NewReader(src), int64(len(src)), editsFor(t, src, growTitle(100)))
 		if err != nil || p != nil {
 			t.Errorf("grow: InPlacePatch = %+v, err %v; want nil, nil", p, err)
 		}
@@ -424,7 +424,7 @@ func TestWriter_ChapterTrackPreserved(t *testing.T) {
 func TestWriter_ContextCanceled(t *testing.T) {
 	t.Parallel()
 	src := titled(true)
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 	var buf bytes.Buffer
 	if _, err := (&writer{}).WriteFile(ctx, &buf, bytes.NewReader(src), int64(len(src)), editsFor(t, src, growTitle(1))); !errors.Is(err, context.Canceled) {

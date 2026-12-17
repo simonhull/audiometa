@@ -96,7 +96,7 @@ func editsFor(t *testing.T, src []byte, mutate func(*types.Tags), art ...types.A
 // framesOf reads the frame list of data's ID3v2 tag.
 func framesOf(t *testing.T, data []byte) *wtag {
 	t.Helper()
-	wt, err := readWTag(context.Background(), binutil.NewSafeReader(bytes.NewReader(data), int64(len(data)), "t.mp3"), int64(len(data)))
+	wt, err := readWTag(t.Context(), binutil.NewSafeReader(bytes.NewReader(data), int64(len(data)), "t.mp3"), int64(len(data)))
 	if err != nil {
 		t.Fatalf("readWTag: %v", err)
 	}

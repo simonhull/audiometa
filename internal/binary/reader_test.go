@@ -425,8 +425,7 @@ func TestSafeReader_ZeroLengthReadAtEnd(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			err := sr.ReadAt(tt.b, tt.off, "x")
-			var oob *OutOfBoundsError
-			if got := errors.As(err, &oob); got != tt.oob || (err != nil) != tt.oob {
+			if _, got := errors.AsType[*OutOfBoundsError](err); got != tt.oob || (err != nil) != tt.oob {
 				t.Errorf("err = %v, want out of bounds %v", err, tt.oob)
 			}
 		})

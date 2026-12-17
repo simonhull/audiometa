@@ -2,7 +2,6 @@ package m4a
 
 import (
 	"bytes"
-	"context"
 	"slices"
 	"strings"
 	"testing"
@@ -22,7 +21,7 @@ func TestParse_RepeatedItemsAreLinear(t *testing.T) {
 	var f *types.File
 	parse := func() {
 		var err error
-		f, err = (&parser{}).Parse(context.Background(), bytes.NewReader(data), int64(len(data)), "x.m4a")
+		f, err = (&parser{}).Parse(t.Context(), bytes.NewReader(data), int64(len(data)), "x.m4a")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -55,7 +54,7 @@ func TestParseChunkOffsets_BoundedByAtomAndSamples(t *testing.T) {
 		}
 		var offsets []uint64
 		alloc := testbudget.Allocated(func() {
-			offsets, err = parseChunkOffsets(context.Background(), sr, atom, 2)
+			offsets, err = parseChunkOffsets(t.Context(), sr, atom, 2)
 		})
 		if err != nil {
 			t.Fatalf("%s: %v", tc.typ, err)
@@ -73,7 +72,7 @@ func TestParse_ItemValuesAreCapped(t *testing.T) {
 	t.Parallel()
 	values := slices.Repeat([]string{"a"}, 70_000)
 	data := buildMP4(false, ilstText("\xa9gen", values...))
-	f, err := (&parser{}).Parse(context.Background(), bytes.NewReader(data), int64(len(data)), "x.m4a")
+	f, err := (&parser{}).Parse(t.Context(), bytes.NewReader(data), int64(len(data)), "x.m4a")
 	if err != nil {
 		t.Fatal(err)
 	}

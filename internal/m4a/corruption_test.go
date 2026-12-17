@@ -54,7 +54,7 @@ func TestParse_CorruptSampleTableKeepsDuration(t *testing.T) {
 		t.Errorf("codec = %q, want none", file.Audio.Codec)
 	}
 	w := wantOneWarning(t, file, types.StageTechnical)
-	if !errors.As(w.Err, new(*types.CorruptedFileError)) {
+	if _, ok := errors.AsType[*types.CorruptedFileError](w.Err); !ok {
 		t.Errorf("warning error = %v, want a *types.CorruptedFileError", w.Err)
 	}
 }
@@ -89,7 +89,7 @@ func TestExtractArtwork_CorruptPathIsAnError(t *testing.T) {
 	t.Parallel()
 	moov := createMockAtom("moov", createMockAtom("udta", corruptAtom))
 	_, err := extractArtworkFrom(t, append(m4bFtyp(), moov...))
-	if !errors.As(err, new(*types.CorruptedFileError)) {
+	if _, ok := errors.AsType[*types.CorruptedFileError](err); !ok {
 		t.Errorf("err = %v, want a *types.CorruptedFileError", err)
 	}
 }
@@ -206,7 +206,7 @@ func TestParseAudiobookTags_CorruptSiblingAfterFreeformIsReported(t *testing.T) 
 	}
 	file := &types.File{}
 	err = parseAudiobookAndDerive(t.Context(), sr, ilstAtom, file)
-	if !errors.As(err, new(*types.CorruptedFileError)) {
+	if _, ok := errors.AsType[*types.CorruptedFileError](err); !ok {
 		t.Errorf("err = %v, want a *types.CorruptedFileError", err)
 	}
 	if file.Tags.Narrator != "Wil Wheaton" {
@@ -225,7 +225,7 @@ func TestParseAudiobookTags_CorruptChildOfFreeformIsReported(t *testing.T) {
 	}
 	file := &types.File{}
 	err = parseAudiobookAndDerive(t.Context(), sr, ilstAtom, file)
-	if !errors.As(err, new(*types.CorruptedFileError)) {
+	if _, ok := errors.AsType[*types.CorruptedFileError](err); !ok {
 		t.Errorf("err = %v, want a *types.CorruptedFileError", err)
 	}
 	if file.Tags.Narrator != "Wil Wheaton" {

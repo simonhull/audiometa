@@ -22,7 +22,7 @@ func srOf(data []byte) *binutil.SafeReader {
 // metaOf reads data's metadata blocks.
 func metaOf(t *testing.T, data []byte) *fmeta {
 	t.Helper()
-	m, err := readFMeta(context.Background(), srOf(data), int64(len(data)))
+	m, err := readFMeta(t.Context(), srOf(data), int64(len(data)))
 	if err != nil {
 		t.Fatalf("readFMeta: %v", err)
 	}
@@ -46,7 +46,7 @@ func blocksOfType(blocks []fblock, typ uint8) []fblock {
 // parseBytes parses data as FLAC.
 func parseBytes(t *testing.T, data []byte) *types.File {
 	t.Helper()
-	f, err := (&parser{}).Parse(context.Background(), bytes.NewReader(data), int64(len(data)), "t.flac")
+	f, err := (&parser{}).Parse(t.Context(), bytes.NewReader(data), int64(len(data)), "t.flac")
 	if err != nil {
 		t.Fatalf("Parse: %v", err)
 	}

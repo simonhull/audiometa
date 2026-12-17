@@ -311,7 +311,8 @@ func TestWriteFile_UnreadableInfoSubchunk(t *testing.T) {
 		"mirrored field": func(tags *types.Tags) { tags.Title = "New" },
 		"native key":     func(tags *types.Tags) { tags.Set("ISFT", "x") },
 	} {
-		if _, err := rewriteWith(t, types.FormatWAV, data, edit); !errors.As(err, new(*types.CorruptedFileError)) {
+		_, err := rewriteWith(t, types.FormatWAV, data, edit)
+		if _, ok := errors.AsType[*types.CorruptedFileError](err); !ok {
 			t.Errorf("%s: err = %v, want a CorruptedFileError", name, err)
 		}
 	}

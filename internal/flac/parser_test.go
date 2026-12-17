@@ -133,7 +133,7 @@ func TestParse_Success(t *testing.T) {
 
 	// Parse the file
 	p := &parser{}
-	file, err := p.Parse(context.Background(), f, stat.Size(), tmpFile.Name())
+	file, err := p.Parse(t.Context(), f, stat.Size(), tmpFile.Name())
 	if err != nil {
 		t.Fatalf("Parse failed: %v", err)
 	}
@@ -201,7 +201,7 @@ func TestParse_InvalidMagic(t *testing.T) {
 
 	// Parse should fail
 	p := &parser{}
-	_, err = p.Parse(context.Background(), f, stat.Size(), tmpFile.Name())
+	_, err = p.Parse(t.Context(), f, stat.Size(), tmpFile.Name())
 	if err == nil {
 		t.Fatal("expected error for invalid magic, got nil")
 	}
@@ -242,7 +242,7 @@ func TestExtractArtwork_NoPictures(t *testing.T) {
 
 	// Extract artwork should return empty slice
 	p := &parser{}
-	artwork, err := p.ExtractArtwork(context.Background(), f, stat.Size(), tmpFile.Name())
+	artwork, err := p.ExtractArtwork(t.Context(), f, stat.Size(), tmpFile.Name())
 	if err != nil {
 		t.Fatalf("ExtractArtwork failed: %v", err)
 	}
@@ -282,7 +282,7 @@ func TestParse_EmptyTags(t *testing.T) {
 
 	// Parse should succeed
 	p := &parser{}
-	file, err := p.Parse(context.Background(), f, stat.Size(), tmpFile.Name())
+	file, err := p.Parse(t.Context(), f, stat.Size(), tmpFile.Name())
 	if err != nil {
 		t.Fatalf("Parse failed: %v", err)
 	}

@@ -289,8 +289,7 @@ func TestDecodeAtomHeader(t *testing.T) {
 			{ext(^uint64(0)), ^uint64(0)},
 		} {
 			_, err := DecodeAtomHeader(tc.b, 100, SizeZeroInvalid)
-			var sizeErr *AtomSizeError
-			if !errors.As(err, &sizeErr) || sizeErr.Size != tc.want {
+			if sizeErr, ok := errors.AsType[*AtomSizeError](err); !ok || sizeErr.Size != tc.want {
 				t.Errorf("err = %v, want an *AtomSizeError with size %d", err, tc.want)
 			}
 		}

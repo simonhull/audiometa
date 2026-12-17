@@ -2,7 +2,6 @@ package ogg
 
 import (
 	"bytes"
-	"context"
 	"encoding/base64"
 	"encoding/binary"
 	"errors"
@@ -341,14 +340,14 @@ func TestFindLastGranuleIgnoresOggSInPayload(t *testing.T) {
 	)
 	sr := binutil.NewSafeReader(bytes.NewReader(data), int64(len(data)), "t.ogg")
 	h := headers{serial: 1}
-	got, err := lastGranule(context.Background(), sr, int64(len(data)), h)
+	got, err := lastGranule(t.Context(), sr, int64(len(data)), h)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if got != 44100 {
 		t.Errorf("granule = %d, want 44100", got)
 	}
-	d, err := calculateDuration(context.Background(), sr, int64(len(data)), h, 44100)
+	d, err := calculateDuration(t.Context(), sr, int64(len(data)), h, 44100)
 	if err != nil || d != time.Second {
 		t.Errorf("duration = %v, %v", d, err)
 	}
@@ -365,14 +364,14 @@ func TestLastGranuleSkipsUnsetAndOtherStreams(t *testing.T) {
 		pageSpec{headerType: 0x04, granule: 9 * 48000, serial: 2, lacing: []byte{4}, data: []byte("abcd")},
 	)
 	sr := binutil.NewSafeReader(bytes.NewReader(data), int64(len(data)), "t.ogg")
-	got, err := lastGranule(context.Background(), sr, int64(len(data)), headers{serial: 1})
+	got, err := lastGranule(t.Context(), sr, int64(len(data)), headers{serial: 1})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if got != 4*48000 {
 		t.Errorf("granule = %d, want %d", got, 4*48000)
 	}
-	if _, err := lastGranule(context.Background(), sr, int64(len(data)), headers{serial: 3}); err == nil {
+	if _, err := lastGranule(t.Context(), sr, int64(len(data)), headers{serial: 3}); err == nil {
 		t.Error("lastGranule for an absent serial returned no error")
 	}
 }
@@ -490,7 +489,7 @@ func TestParseCommentPacketSpanningManyPages(t *testing.T) {
 			data := multiPageFile(tt.id, comment, 7, tt.tail)
 
 			p := &parser{}
-			f, err := p.Parse(context.Background(), bytes.NewReader(data), int64(len(data)), "x.ogg")
+			f, err := p.Parse(t.Context(), bytes.NewReader(data), int64(len(data)), "x.ogg")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -505,7 +504,7 @@ func TestParseCommentPacketSpanningManyPages(t *testing.T) {
 					t.Errorf("unexpected warning: %s", w.Message)
 				}
 			}
-			art, err := p.ExtractArtwork(context.Background(), bytes.NewReader(data), int64(len(data)), "x.ogg")
+			art, err := p.ExtractArtwork(t.Context(), bytes.NewReader(data), int64(len(data)), "x.ogg")
 			if err != nil || len(art) != 1 || !bytes.Equal(art[0].Data, image) {
 				t.Fatalf("artwork = %d images, err %v", len(art), err)
 			}
@@ -518,7 +517,7 @@ func TestReadHeaderPacketsCap(t *testing.T) {
 	comment := commentPacket("\x03vorbis", true, "TITLE="+strings.Repeat("x", 200_000))
 	data := multiPageFile(vorbisIDPacket(), comment, 7, pageSpec{headerType: 0x04, serial: 7, lacing: []byte{1}, data: []byte{0}})
 	file := &types.File{}
-	h, err := readHeaderPackets(context.Background(), bytes.NewReader(data), int64(len(data)), "x.ogg", file, 70_000)
+	h, err := readHeaderPackets(t.Context(), bytes.NewReader(data), int64(len(data)), "x.ogg", file, 70_000)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -544,7 +543,7 @@ func TestReadHeaderPacketsSkipsOtherStreams(t *testing.T) {
 		pageSpec{headerType: 0x02, serial: 2, lacing: []byte{3}, data: []byte("zzz")},
 		pageSpec{serial: 1, lacing: lacingFor(len(comment)), data: comment},
 	)
-	h, err := readHeaderPackets(context.Background(), bytes.NewReader(data), int64(len(data)), "x.ogg", &types.File{}, maxHeaderBytes)
+	h, err := readHeaderPackets(t.Context(), bytes.NewReader(data), int64(len(data)), "x.ogg", &types.File{}, maxHeaderBytes)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -565,7 +564,7 @@ func TestParseHeadersSharingOnePage(t *testing.T) {
 		pageSpec{serial: 1, lacing: append(lacingFor(len(comment)), lacingFor(len(setup))...), data: append(slices.Clone(comment), setup...)},
 		pageSpec{headerType: 0x04, granule: 44100, serial: 1, lacing: []byte{1}, data: []byte{0}},
 	)
-	f, err := (&parser{}).Parse(context.Background(), bytes.NewReader(data), int64(len(data)), "x.ogg")
+	f, err := (&parser{}).Parse(t.Context(), bytes.NewReader(data), int64(len(data)), "x.ogg")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -587,7 +586,7 @@ func TestReadHeaderPacketsDroppedContinuation(t *testing.T) {
 		pageSpec{serial: 1, lacing: []byte{4}, data: []byte("\x05set")},
 		pageSpec{serial: 1, lacing: []byte{1}, data: []byte{0}},
 	)
-	h, err := readHeaderPackets(context.Background(), bytes.NewReader(data), int64(len(data)), "x.ogg", &types.File{}, maxHeaderBytes)
+	h, err := readHeaderPackets(t.Context(), bytes.NewReader(data), int64(len(data)), "x.ogg", &types.File{}, maxHeaderBytes)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -605,7 +604,7 @@ func audioTail(serial uint32, g uint64) pageSpec {
 
 func parseOggBytes(t *testing.T, data []byte) *types.File {
 	t.Helper()
-	f, err := (&parser{}).Parse(context.Background(), bytes.NewReader(data), int64(len(data)), "x.ogg")
+	f, err := (&parser{}).Parse(t.Context(), bytes.NewReader(data), int64(len(data)), "x.ogg")
 	if err != nil {
 		t.Fatal(err)
 	}

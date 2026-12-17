@@ -58,7 +58,7 @@ func TestOpenMany_Cancellation(t *testing.T) {
 	}
 
 	// Create a context that's already canceled
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 
 	files, err := audiometa.OpenMany(ctx, paths...)
@@ -89,7 +89,7 @@ func TestOpenMany_PartialFailure(t *testing.T) {
 		validPath,
 	}
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	files, err := audiometa.OpenMany(ctx, paths...)
 	t.Cleanup(func() {

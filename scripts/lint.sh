@@ -19,6 +19,11 @@ echo
 echo "→ Running go vet..."
 mise exec -- go vet ./...
 
+# go fix's modernizers: fail when the toolchain would still rewrite anything
+echo
+echo "→ Running go fix -diff..."
+mise exec -- go fix -diff ./...
+
 # Check formatting
 echo
 echo "→ Checking formatting..."

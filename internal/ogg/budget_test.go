@@ -2,7 +2,6 @@ package ogg
 
 import (
 	"bytes"
-	"context"
 	"slices"
 	"strings"
 	"testing"
@@ -21,7 +20,7 @@ func TestReadHeaderPackets_EmptyPagesEndTheSearch(t *testing.T) {
 
 	file := &types.File{}
 	alloc := testbudget.Allocated(func() {
-		if _, err := readHeaderPackets(context.Background(), bytes.NewReader(data), int64(len(data)), "x.ogg", file, maxHeaderBytes); err != nil {
+		if _, err := readHeaderPackets(t.Context(), bytes.NewReader(data), int64(len(data)), "x.ogg", file, maxHeaderBytes); err != nil {
 			t.Error(err)
 		}
 	})

@@ -2,7 +2,6 @@ package ogg
 
 import (
 	"bytes"
-	"context"
 	"encoding/base64"
 	"encoding/binary"
 	"testing"
@@ -18,7 +17,7 @@ func TestExtractArtworkSkipsTail(t *testing.T) {
 		t.Fatalf("fixture is %d bytes, want over 128 KiB", size)
 	}
 	c := &countingReaderAt{r: bytes.NewReader(data)}
-	got, err := (&parser{}).ExtractArtwork(context.Background(), c, size, "x.opus")
+	got, err := (&parser{}).ExtractArtwork(t.Context(), c, size, "x.opus")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,7 +40,7 @@ func TestExtractArtworkHugePictureLength(t *testing.T) {
 	value := "METADATA_BLOCK_PICTURE=" + base64.StdEncoding.EncodeToString(block)
 	tail := pageSpec{headerType: 0x04, granule: 44100, serial: 7, lacing: lacingFor(100), data: make([]byte, 100)}
 	data := multiPageFile(vorbisIDPacket(), commentPacket("\x03vorbis", true, value), 7, tail)
-	art, err := (&parser{}).ExtractArtwork(context.Background(), bytes.NewReader(data), int64(len(data)), "x.ogg")
+	art, err := (&parser{}).ExtractArtwork(t.Context(), bytes.NewReader(data), int64(len(data)), "x.ogg")
 	if err != nil || len(art) != 0 {
 		t.Errorf("ExtractArtwork = %d images, err %v; want no error and no images", len(art), err)
 	}

@@ -1,10 +1,10 @@
 [tools]
-go = "1.27.4"
-golangci-lint = "2.15.0"
-"go:golang.org/x/tools/cmd/stringer" = "0.52.0"
-"go:golang.org/x/tools/cmd/goimports" = "0.52.0"
-"go:golang.org/x/vuln/cmd/govulncheck" = "1.9.0"
-goreleaser = "2.19.0"
+go = "1.27.5"
+golangci-lint = "2.16.0"
+"go:golang.org/x/tools/cmd/stringer" = "0.54.0"
+"go:golang.org/x/tools/cmd/goimports" = "0.54.0"
+"go:golang.org/x/vuln/cmd/govulncheck" = "1.11.0"
+goreleaser = "2.20.6"
 
 [tasks.build]
 description = "Build library and race build"
@@ -24,7 +24,7 @@ description = "Fail when go.mod or go.sum is not tidy"
 run = "go mod tidy -diff"
 
 [tasks.lint]
-description = "golangci-lint, go vet and gofmt at the pinned toolchain (scripts/lint.sh)"
+description = "golangci-lint, go vet, go fix -diff and gofmt at the pinned toolchain (scripts/lint.sh)"
 run = "scripts/lint.sh"
 
 [tasks.generate]
@@ -48,11 +48,12 @@ description = "govulncheck at the pinned version (needs network)"
 run = "govulncheck ./..."
 
 [tasks.write-gate]
-description = "Write gate: corpus round-trip, external oracles (ffmpeg, ffprobe, flac; ogginfo and opusinfo when installed) and 120 s write fuzzing"
+description = "Write gate: corpus round-trip, external oracles (ffmpeg, ffprobe, flac; ogginfo and opusinfo when installed) and 120 s write fuzzing. AUDIOMETA_ARTIFACTS=DIR keeps the files the oracles read"
 env = { AUDIOMETA_REQUIRE_ORACLES = "1" }
 run = [
   "go test -race -count=1 -run 'WriteRoundTrip|AudioDigest|Example' .",
-  "go test -race -count=1 -run 'WriteOracle' .",
+  "test -z \"${AUDIOMETA_ARTIFACTS:-}\" || mkdir -p \"$AUDIOMETA_ARTIFACTS\"",
+  "go test -race -count=1 -run 'WriteOracle' ${AUDIOMETA_ARTIFACTS:+-artifacts -outputdir=$AUDIOMETA_ARTIFACTS} .",
   "go test -run '^$' -fuzz '^FuzzWriteRoundTrip$' -fuzztime 120s .",
 ]
 

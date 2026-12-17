@@ -130,7 +130,7 @@ func TestOpen_RecoversParserPanic(t *testing.T) {
 		t.Errorf("reason = %q", cfe.Reason)
 	}
 
-	files, err := OpenMany(context.Background(), path, path)
+	files, err := OpenMany(t.Context(), path, path)
 	if err == nil {
 		t.Fatal("expected joined error")
 	}
@@ -171,7 +171,7 @@ func useFLACParser(t *testing.T, p FormatParser) {
 }
 
 func TestOpenContext_PreloadHonorsContext(t *testing.T) {
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 	useFLACParser(t, preloadParser{
 		onParse: cancel,
@@ -190,7 +190,7 @@ func TestOpenContext_PreloadHonorsContext(t *testing.T) {
 func TestOpenContext_PreloadFailureIsAWarning(t *testing.T) {
 	useFLACParser(t, preloadParser{extractErr: errors.New("bad picture")})
 
-	f, err := OpenContext(context.Background(), writeTemp(t, "a.flac", oneWarningFLAC), WithArtworkPreload())
+	f, err := OpenContext(t.Context(), writeTemp(t, "a.flac", oneWarningFLAC), WithArtworkPreload())
 	if err != nil {
 		t.Fatal(err)
 	}

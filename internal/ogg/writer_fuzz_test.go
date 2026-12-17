@@ -36,7 +36,7 @@ func FuzzWriteOgg(f *testing.F) {
 	small := keyEdit("TITLE", "Fuzz")
 	big := keyEdit("BIG", strings.Repeat("z", 70_000))
 	f.Fuzz(func(t *testing.T, data []byte) {
-		ctx := context.Background()
+		ctx := t.Context()
 		file, err := (&parser{}).Parse(ctx, bytes.NewReader(data), int64(len(data)), "fuzz")
 		if err != nil {
 			return
@@ -66,7 +66,7 @@ func FuzzWriteOgg(f *testing.F) {
 // edits, breaks a promise of the writer.
 func checkFuzzOutput(t *testing.T, w *writer, data, out []byte, edits *types.EditSet) {
 	t.Helper()
-	ctx := context.Background()
+	ctx := t.Context()
 	got, err := (&parser{}).Parse(ctx, bytes.NewReader(out), int64(len(out)), "fuzz")
 	if err != nil {
 		t.Fatalf("output does not re-open: %v", err)

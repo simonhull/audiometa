@@ -2,7 +2,6 @@ package ogg
 
 import (
 	"bytes"
-	"context"
 	"os"
 	"path/filepath"
 	"testing"
@@ -25,13 +24,13 @@ func FuzzParseOgg(f *testing.F) {
 		// Must not panic or hang on any input; errors are fine.
 		budget := testbudget.For(testbudget.Read, types.FormatOgg)
 		testbudget.Check(t, budget, len(data), "Parse", func() {
-			_, _ = p.Parse(context.Background(), bytes.NewReader(data), int64(len(data)), "fuzz.ogg")
+			_, _ = p.Parse(t.Context(), bytes.NewReader(data), int64(len(data)), "fuzz.ogg")
 		})
 		testbudget.Check(t, budget, len(data), "ExtractArtwork", func() {
-			_, _ = p.ExtractArtwork(context.Background(), bytes.NewReader(data), int64(len(data)), "fuzz.ogg")
+			_, _ = p.ExtractArtwork(t.Context(), bytes.NewReader(data), int64(len(data)), "fuzz.ogg")
 		})
 		testbudget.Check(t, budget, len(data), "AudioDigest", func() {
-			_, _ = digester{}.AudioDigest(context.Background(), bytes.NewReader(data), int64(len(data)))
+			_, _ = digester{}.AudioDigest(t.Context(), bytes.NewReader(data), int64(len(data)))
 		})
 	})
 }

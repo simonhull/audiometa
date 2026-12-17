@@ -52,7 +52,7 @@ func optionalOggOracle(t *testing.T, name string) string {
 // A non-zero exit or any stderr output fails the test.
 func runOracle(t *testing.T, tool string, args ...string) []byte {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	ctx, cancel := context.WithTimeout(t.Context(), 60*time.Second)
 	defer cancel()
 	var stdout, stderr bytes.Buffer
 	cmd := exec.CommandContext(ctx, tool, args...)
@@ -160,7 +160,10 @@ func TestWriteOracle(t *testing.T) { //nolint:cyclop,gocognit,gocyclo // one wal
 					} else if err != nil {
 						t.Fatalf("WriteTo: %v", err)
 					}
-					out := filepath.Join(t.TempDir(), filepath.Base(tc.path))
+					// The oracles read the written file from the artifact
+					// directory, which go test -artifacts keeps for a look
+					// at what an oracle refused.
+					out := filepath.Join(t.ArtifactDir(), filepath.Base(tc.path))
 					if err := os.WriteFile(out, buf.Bytes(), 0o600); err != nil {
 						t.Fatal(err)
 					}

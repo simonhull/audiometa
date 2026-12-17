@@ -161,7 +161,7 @@ func FuzzWriteRoundTrip(f *testing.F) { //nolint:cyclop,gocyclo // the fuzz body
 		if len(data) > 1<<20 {
 			return
 		}
-		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 		defer cancel()
 
 		p, err := openReader(ctx, bytes.NewReader(data), int64(len(data)), "fuzz")
@@ -230,8 +230,7 @@ func FuzzWriteRoundTrip(f *testing.F) { //nolint:cyclop,gocyclo // the fuzz body
 // failOnPanic fails t when err reports a recovered parser or writer panic.
 func failOnPanic(t *testing.T, err error) {
 	t.Helper()
-	var ce *types.CorruptedFileError
-	if errors.As(err, &ce) && strings.HasPrefix(ce.Reason, "parser panic") {
+	if ce, ok := errors.AsType[*types.CorruptedFileError](err); ok && strings.HasPrefix(ce.Reason, "parser panic") {
 		t.Fatalf("writer panicked: %v", err)
 	}
 }

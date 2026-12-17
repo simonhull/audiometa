@@ -2,7 +2,6 @@ package mp3
 
 import (
 	"bytes"
-	"context"
 	"errors"
 	"testing"
 
@@ -27,7 +26,7 @@ func TestParseTechnical_JunkAfterTag_Bounded(t *testing.T) {
 	cr := &countingReaderAt{r: bytes.NewReader(data)}
 	sr := binutil.NewSafeReader(cr, int64(len(data)), "junk.mp3")
 
-	err := parseTechnicalInfo(context.Background(), sr, 0, int64(len(data)), &types.File{})
+	err := parseTechnicalInfo(t.Context(), sr, 0, int64(len(data)), &types.File{})
 	if !errors.Is(err, errNoMP3Frame) {
 		t.Fatalf("err = %v, want errNoMP3Frame", err)
 	}
@@ -48,7 +47,7 @@ func TestParseTechnicalInfo_OneRead(t *testing.T) {
 	sr := binutil.NewSafeReader(cr, int64(len(data)), "xing.mp3")
 	file := &types.File{}
 
-	if err := parseTechnicalInfo(context.Background(), sr, 0, int64(len(data)), file); err != nil {
+	if err := parseTechnicalInfo(t.Context(), sr, 0, int64(len(data)), file); err != nil {
 		t.Fatal(err)
 	}
 	if !file.Audio.VBR || file.Audio.Duration == 0 {
@@ -68,7 +67,7 @@ func TestParseTechnical_FindsFrameAfterPadding(t *testing.T) {
 	sr := binutil.NewSafeReader(bytes.NewReader(data), int64(len(data)), "pad.mp3")
 	file := &types.File{}
 
-	if err := parseTechnicalInfo(context.Background(), sr, 0, int64(len(data)), file); err != nil {
+	if err := parseTechnicalInfo(t.Context(), sr, 0, int64(len(data)), file); err != nil {
 		t.Fatal(err)
 	}
 	if file.Audio.Bitrate != 128000 || file.Audio.SampleRate != 44100 || file.Audio.Codec != "MP3" {
@@ -82,7 +81,7 @@ func TestParseTechnical_FrameBeyondWindowNotFound(t *testing.T) {
 	copy(data[maxFrameSearch+10:], []byte{0xFF, 0xFB, 0x90, 0x00})
 	sr := binutil.NewSafeReader(bytes.NewReader(data), int64(len(data)), "far.mp3")
 
-	err := parseTechnicalInfo(context.Background(), sr, 0, int64(len(data)), &types.File{})
+	err := parseTechnicalInfo(t.Context(), sr, 0, int64(len(data)), &types.File{})
 	if !errors.Is(err, errNoMP3Frame) {
 		t.Fatalf("err = %v, want errNoMP3Frame", err)
 	}

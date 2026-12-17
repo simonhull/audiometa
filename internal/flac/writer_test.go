@@ -2,7 +2,6 @@ package flac
 
 import (
 	"bytes"
-	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
@@ -191,7 +190,7 @@ func TestFBlock_Corrupted(t *testing.T) {
 		"no magic":             append([]byte("ID3\x04"), si...),
 	}
 	for name, src := range tests {
-		_, err := readFMeta(context.Background(), srOf(src), int64(len(src)))
+		_, err := readFMeta(t.Context(), srOf(src), int64(len(src)))
 		if _, ok := errors.AsType[*types.CorruptedFileError](err); !ok {
 			t.Errorf("%s: err = %v, want CorruptedFileError", name, err)
 		}
@@ -407,7 +406,7 @@ func TestWriter_InPlaceEqualsFullRewrite(t *testing.T) {
 	edits := editsFor(t, src, func(tg *types.Tags) { tg.Title = "Another title" }, types.ArtworkOp{Kind: types.ArtworkOpRemoveAll})
 	full := writeBytes(t, src, edits)
 
-	p, err := (&writer{}).InPlacePatch(context.Background(), bytes.NewReader(src), int64(len(src)), edits)
+	p, err := (&writer{}).InPlacePatch(t.Context(), bytes.NewReader(src), int64(len(src)), edits)
 	if err != nil || p == nil {
 		t.Fatalf("InPlacePatch = %+v, err %v; want a patch", p, err)
 	}
@@ -425,7 +424,7 @@ func TestWriter_InPlaceNotOK(t *testing.T) {
 	t.Parallel()
 	src := simpleFLAC(8, "TITLE=T")
 	edits := editsFor(t, src, func(tg *types.Tags) { tg.Title = "A title that does not fit in the padding" })
-	p, err := (&writer{}).InPlacePatch(context.Background(), bytes.NewReader(src), int64(len(src)), edits)
+	p, err := (&writer{}).InPlacePatch(t.Context(), bytes.NewReader(src), int64(len(src)), edits)
 	if p != nil || err != nil {
 		t.Errorf("InPlacePatch = %+v, err %v; want nil, nil", p, err)
 	}
@@ -445,7 +444,7 @@ func TestWriter_AudioDigest(t *testing.T) {
 			tc.data = corpusFile(t, name)
 			tc.start = metaOf(t, tc.data).audioStart
 		}
-		got, err := (&writer{}).AudioDigest(context.Background(), bytes.NewReader(tc.data), int64(len(tc.data)))
+		got, err := (&writer{}).AudioDigest(t.Context(), bytes.NewReader(tc.data), int64(len(tc.data)))
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
@@ -565,7 +564,7 @@ func FuzzWriteFLAC(f *testing.F) {
 			return
 		}
 		// A successful write is a well-formed FLAC with the same audio.
-		ctx := context.Background()
+		ctx := t.Context()
 		if p, err := w.InPlacePatch(ctx, bytes.NewReader(data), int64(len(data)), edits); err != nil {
 			t.Fatalf("InPlacePatch failed after WriteFile succeeded: %v", err)
 		} else if p != nil {

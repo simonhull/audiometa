@@ -138,7 +138,7 @@ func TestOpenReader_ReadsHeadOnce(t *testing.T) {
 				t.Fatal(err)
 			}
 			c := &countingReaderAt{r: bytes.NewReader(data)}
-			if _, err := openReader(context.Background(), c, int64(len(data)), name); err != nil {
+			if _, err := openReader(t.Context(), c, int64(len(data)), name); err != nil {
 				t.Fatal(err)
 			}
 			zero := 0

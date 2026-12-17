@@ -9,7 +9,7 @@
   reason in the file) plus the deprecated `gomodguard`. Tests are linted like library code; the few test-only
   exclusions (for example `mnd`, `funlen`, `err113`, some gosec rules, `goconst`, `dupl`) are rules in the file,
   and every exclusion rule there carries its reason.
-- Fast local gate: `mise run check` (build, race and 32-bit tests, lint, vet, gofmt, `go mod tidy -diff`,
+- Fast local gate: `mise run check` (build, race and 32-bit tests, lint, vet, `go fix -diff`, gofmt, `go mod tidy -diff`,
   generated-code freshness). `mise run ci` runs everything CI runs: `check` plus `go mod verify`,
   govulncheck and the write gate. That needs network and `ffmpeg`, `ffprobe` and `flac` on PATH; CI also installs `ogginfo` and `opusinfo`
   (`AUDIOMETA_REQUIRE_OGG_ORACLES=1` makes them required, otherwise the Ogg oracle checks skip without them).

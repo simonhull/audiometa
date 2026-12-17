@@ -116,7 +116,7 @@ func TestSplitAllocationBound(t *testing.T) {
 		b.Helper()
 		b.ReportAllocs()
 		for b.Loop() {
-			if _, err := Split(context.Background(), p); err == nil {
+			if _, err := Split(t.Context(), p); err == nil {
 				b.Fatal("want an error")
 			}
 		}

@@ -27,8 +27,7 @@ func FuzzDetectFormat(f *testing.F) {
 		if (err == nil) == (format == types.FormatUnknown) {
 			t.Fatalf("DetectFormat = %v, %v: a format comes with nil error and only then", format, err)
 		}
-		var ue *types.UnsupportedFormatError
-		if err != nil && !errors.As(err, &ue) {
+		if _, ok := errors.AsType[*types.UnsupportedFormatError](err); err != nil && !ok {
 			t.Fatalf("error %T %v, want *UnsupportedFormatError", err, err)
 		}
 	})
