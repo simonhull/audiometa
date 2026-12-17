@@ -22,8 +22,7 @@ const chunkSize = 1 << 20
 var chunkPool = sync.Pool{New: func() any { return newChunk() }}
 
 func newChunk() *[]byte {
-	b := make([]byte, chunkSize)
-	return &b
+	return new(make([]byte, chunkSize))
 }
 
 // getChunk returns a chunkSize buffer from chunkPool.
