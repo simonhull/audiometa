@@ -24,7 +24,7 @@ description = "Fail when go.mod or go.sum is not tidy"
 run = "go mod tidy -diff"
 
 [tasks.lint]
-description = "golangci-lint, go vet and gofmt at the pinned toolchain (scripts/lint.sh)"
+description = "golangci-lint, go vet, go fix -diff and gofmt at the pinned toolchain (scripts/lint.sh)"
 run = "scripts/lint.sh"
 
 [tasks.generate]

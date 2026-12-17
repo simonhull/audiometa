@@ -602,7 +602,7 @@ cd audiometa
 # Install the pinned toolchain (Go, golangci-lint, stringer, goimports, govulncheck, goreleaser)
 mise install
 
-# Fast gate: build, race and 32-bit tests, lint, vet, gofmt, tidy, generated code
+# Fast gate: build, race and 32-bit tests, lint, vet, go fix, gofmt, tidy, generated code
 mise run check
 
 # Everything CI runs (needs network, ffmpeg, ffprobe and flac; CI also installs ogginfo and opusinfo)
