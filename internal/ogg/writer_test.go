@@ -404,8 +404,7 @@ func TestWriteOpusRefusals(t *testing.T) {
 	}
 	for name, src := range corrupt {
 		out, err := tryWrite(t, src, keyEdit("TITLE", "new"))
-		var ce *types.CorruptedFileError
-		if !errors.As(err, &ce) || len(out) != 0 {
+		if _, ok := errors.AsType[*types.CorruptedFileError](err); !ok || len(out) != 0 {
 			t.Errorf("%s: err = %v, %d bytes written, want *CorruptedFileError and none", name, err, len(out))
 		}
 	}

@@ -113,14 +113,15 @@ func TestWriteVorbisRefusals(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Ending inside the setup packet leaves the stream without its headers.
-	var ce *types.CorruptedFileError
-	if _, err := tryWrite(t, good[:l.audioStart-100], keyEdit("TITLE", "x")); !errors.As(err, &ce) {
+	_, err = tryWrite(t, good[:l.audioStart-100], keyEdit("TITLE", "x"))
+	if _, ok := errors.AsType[*types.CorruptedFileError](err); !ok {
 		t.Errorf("truncated setup: err = %v, want *CorruptedFileError", err)
 	}
 	// The Opus writer does not take a Vorbis stream.
 	var buf bytes.Buffer
 	w := testWriter(t)
-	if _, err := w.WriteFile(t.Context(), &buf, bytes.NewReader(good), int64(len(good)), keyEdit("TITLE", "x")); !errors.As(err, &ce) || buf.Len() != 0 {
+	_, err = w.WriteFile(t.Context(), &buf, bytes.NewReader(good), int64(len(good)), keyEdit("TITLE", "x"))
+	if _, ok := errors.AsType[*types.CorruptedFileError](err); !ok || buf.Len() != 0 {
 		t.Errorf("Opus writer on Vorbis: err = %v, %d bytes", err, buf.Len())
 	}
 }

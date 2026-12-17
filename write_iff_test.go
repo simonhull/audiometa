@@ -147,7 +147,8 @@ func TestWriteIFF_Refusals(t *testing.T) {
 	cut := tempFile(t, "cut.wav", src[:len(src)-100])
 	f := openFile(t, cut)
 	f.Tags.Title = "x"
-	if _, err := f.WriteTo(&bytes.Buffer{}); !errors.As(err, new(*audiometa.CorruptedFileError)) {
+	_, err := f.WriteTo(&bytes.Buffer{})
+	if _, ok := errors.AsType[*audiometa.CorruptedFileError](err); !ok {
 		t.Errorf("cut-short data chunk: err = %v, want a CorruptedFileError", err)
 	}
 

@@ -230,8 +230,7 @@ func FuzzWriteRoundTrip(f *testing.F) { //nolint:cyclop,gocyclo // the fuzz body
 // failOnPanic fails t when err reports a recovered parser or writer panic.
 func failOnPanic(t *testing.T, err error) {
 	t.Helper()
-	var ce *types.CorruptedFileError
-	if errors.As(err, &ce) && strings.HasPrefix(ce.Reason, "parser panic") {
+	if ce, ok := errors.AsType[*types.CorruptedFileError](err); ok && strings.HasPrefix(ce.Reason, "parser panic") {
 		t.Fatalf("writer panicked: %v", err)
 	}
 }
