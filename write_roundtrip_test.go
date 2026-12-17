@@ -875,15 +875,14 @@ func assertPreserved(t *testing.T, orig, edited, reopened *audiometa.File, src, 
 		}
 	}
 
-	ov, rv := reflect.ValueOf(orig.Tags), reflect.ValueOf(reopened.Tags)
-	typ := reflect.TypeFor[audiometa.Tags]()
-	for i := range typ.NumField() {
-		sf := typ.Field(i)
+	rv := reflect.ValueOf(reopened.Tags)
+	for sf, ov := range reflect.ValueOf(orig.Tags).Fields() {
 		if !sf.IsExported() || changedFields[sf.Name] {
 			continue
 		}
-		if !reflect.DeepEqual(ov.Field(i).Interface(), rv.Field(i).Interface()) {
-			t.Errorf("field %s changed: %v -> %v (no field may be inferred from another)", sf.Name, ov.Field(i).Interface(), rv.Field(i).Interface())
+		before, after := ov.Interface(), rv.FieldByIndex(sf.Index).Interface()
+		if !reflect.DeepEqual(before, after) {
+			t.Errorf("field %s changed: %v -> %v (no field may be inferred from another)", sf.Name, before, after)
 		}
 	}
 }
