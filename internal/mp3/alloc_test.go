@@ -2,7 +2,6 @@ package mp3
 
 import (
 	"bytes"
-	"context"
 	"strings"
 	"testing"
 
@@ -16,7 +15,7 @@ func TestParseID3v2_OversizedFrameWarns(t *testing.T) {
 	data := tagBytes(3, 0, []byte{'T', 'I', 'T', '2', 0x7F, 0xFF, 0xFF, 0xFF, 0, 0, 0, 'a', 'b'})
 	sr := binutil.NewSafeReader(bytes.NewReader(data), int64(len(data)), "t.mp3")
 	file := &types.File{}
-	if _, err := parseID3v2(context.Background(), sr, file); err != nil {
+	if _, err := parseID3v2(t.Context(), sr, file); err != nil {
 		t.Fatal(err)
 	}
 	if len(file.Warnings) != 1 || !strings.Contains(file.Warnings[0].Message, "failed to read frame TIT2") {

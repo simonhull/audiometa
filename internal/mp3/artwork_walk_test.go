@@ -2,7 +2,6 @@ package mp3
 
 import (
 	"bytes"
-	"context"
 	"runtime"
 	"slices"
 	"testing"
@@ -29,7 +28,7 @@ var pictureImage = []byte{0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 'J', 'F', 'I', 'F'
 
 func extractAll(t *testing.T, data []byte) []types.Artwork {
 	t.Helper()
-	art, err := (&parser{}).ExtractArtwork(context.Background(), bytes.NewReader(data), int64(len(data)), "t.mp3")
+	art, err := (&parser{}).ExtractArtwork(t.Context(), bytes.NewReader(data), int64(len(data)), "t.mp3")
 	if err != nil {
 		t.Fatalf("ExtractArtwork: %v", err)
 	}

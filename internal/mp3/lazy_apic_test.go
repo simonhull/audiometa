@@ -2,7 +2,6 @@ package mp3
 
 import (
 	"bytes"
-	"context"
 	"sync/atomic"
 	"testing"
 )
@@ -33,7 +32,7 @@ func TestParse_SkipsArtworkPayload(t *testing.T) {
 		), mpegFrame...)
 
 		cr := &byteCountingReaderAt{r: bytes.NewReader(data)}
-		file, err := (&parser{}).Parse(context.Background(), cr, int64(len(data)), "t.mp3")
+		file, err := (&parser{}).Parse(t.Context(), cr, int64(len(data)), "t.mp3")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -44,7 +43,7 @@ func TestParse_SkipsArtworkPayload(t *testing.T) {
 			t.Errorf("v%d: Parse read %d bytes; the APIC payload should be skipped", v, got)
 		}
 
-		art, err := (&parser{}).ExtractArtwork(context.Background(), bytes.NewReader(data), int64(len(data)), "t.mp3")
+		art, err := (&parser{}).ExtractArtwork(t.Context(), bytes.NewReader(data), int64(len(data)), "t.mp3")
 		if err != nil {
 			t.Fatal(err)
 		}

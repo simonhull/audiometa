@@ -2,7 +2,6 @@ package m4a
 
 import (
 	"bytes"
-	"context"
 	"encoding/binary"
 	"slices"
 	"testing"
@@ -78,7 +77,7 @@ func TestParseChapters_Success(t *testing.T) {
 	// File duration: 180 seconds
 	fileDuration := 180 * time.Second
 
-	chapters, err := parseChapters(context.Background(), sr, moovAtom, fileDuration)
+	chapters, err := parseChapters(t.Context(), sr, moovAtom, fileDuration)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -141,7 +140,7 @@ func TestParseChapters_EmptyTitles(t *testing.T) {
 	sr := audiobinary.NewSafeReader(bytes.NewReader(moov), int64(len(moov)), "test.m4b")
 	moovAtom, _ := readAtomHeader(sr, 0, int64(len(moov)))
 
-	chapters, err := parseChapters(context.Background(), sr, moovAtom, 100*time.Second)
+	chapters, err := parseChapters(t.Context(), sr, moovAtom, 100*time.Second)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -172,7 +171,7 @@ func TestParseChapters_SingleChapter(t *testing.T) {
 	sr := audiobinary.NewSafeReader(bytes.NewReader(moov), int64(len(moov)), "test.m4b")
 	moovAtom, _ := readAtomHeader(sr, 0, int64(len(moov)))
 
-	chapters, err := parseChapters(context.Background(), sr, moovAtom, 3600*time.Second)
+	chapters, err := parseChapters(t.Context(), sr, moovAtom, 3600*time.Second)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -199,7 +198,7 @@ func TestParseChapters_NoChpl(t *testing.T) {
 	sr := audiobinary.NewSafeReader(bytes.NewReader(moov), int64(len(moov)), "test.m4b")
 	moovAtom, _ := readAtomHeader(sr, 0, int64(len(moov)))
 
-	chapters, err := parseChapters(context.Background(), sr, moovAtom, 100*time.Second)
+	chapters, err := parseChapters(t.Context(), sr, moovAtom, 100*time.Second)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -218,7 +217,7 @@ func TestParseChapters_NoUdta(t *testing.T) {
 	sr := audiobinary.NewSafeReader(bytes.NewReader(moov), int64(len(moov)), "test.m4b")
 	moovAtom, _ := readAtomHeader(sr, 0, int64(len(moov)))
 
-	chapters, err := parseChapters(context.Background(), sr, moovAtom, 100*time.Second)
+	chapters, err := parseChapters(t.Context(), sr, moovAtom, 100*time.Second)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -297,7 +296,7 @@ func parseQTChapters(t *testing.T, data []byte, moovOffset int64, dur time.Durat
 	if err != nil {
 		t.Fatalf("readAtomHeader: %v", err)
 	}
-	chapters, err := parseChapters(context.Background(), sr, moov, dur)
+	chapters, err := parseChapters(t.Context(), sr, moov, dur)
 	if err != nil {
 		t.Fatalf("parseChapters: %v", err)
 	}
@@ -476,7 +475,7 @@ func TestParseChapterTimings_CapsAccumulation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	times, err := parseChapterTimings(context.Background(), sr, atom, 1000, maxChapterSamples)
+	times, err := parseChapterTimings(t.Context(), sr, atom, 1000, maxChapterSamples)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -494,7 +493,7 @@ func TestParseChunkOffsets_CountPastFile(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := parseChunkOffsets(context.Background(), sr, atom, 1<<30); err == nil {
+		if _, err := parseChunkOffsets(t.Context(), sr, atom, 1<<30); err == nil {
 			t.Errorf("%s: expected error for count past end of file", typ)
 		}
 	}
@@ -527,7 +526,7 @@ func TestParseChapterTimings_HugeAccumulationDoesNotWrap(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	times, err := parseChapterTimings(context.Background(), sr, atom, 1, maxChapterSamples)
+	times, err := parseChapterTimings(t.Context(), sr, atom, 1, maxChapterSamples)
 	if err != nil {
 		t.Fatal(err)
 	}

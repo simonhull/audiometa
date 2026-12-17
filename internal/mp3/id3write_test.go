@@ -2,7 +2,6 @@ package mp3
 
 import (
 	"bytes"
-	"context"
 	"errors"
 	"image"
 	"image/png"
@@ -140,7 +139,7 @@ func TestWTag_V22ConvertsToV24(t *testing.T) {
 
 func mustArtwork(t *testing.T, data []byte) []types.Artwork {
 	t.Helper()
-	art, err := extractArtwork(context.Background(), bytes.NewReader(data), int64(len(data)), "t.mp3")
+	art, err := extractArtwork(t.Context(), bytes.NewReader(data), int64(len(data)), "t.mp3")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -150,7 +149,7 @@ func mustArtwork(t *testing.T, data []byte) []types.Artwork {
 func TestWTag_V22UnconvertibleRefused(t *testing.T) {
 	t.Parallel()
 	src := file(v22Tag(id3v22Frame("TDA", latin1Text("0101"))))
-	_, err := readWTag(context.Background(), srOf(src), int64(len(src)))
+	_, err := readWTag(t.Context(), srOf(src), int64(len(src)))
 	if !errors.Is(err, types.ErrUnsupportedWrite) {
 		t.Errorf("err = %v, want ErrUnsupportedWrite", err)
 	}
@@ -175,7 +174,7 @@ func TestWTag_FrameOverrunsTag(t *testing.T) {
 	frame := id3Frame(3, "TIT2", latin1Text("Title"))
 	frame[7] = 100 // declare 100 bytes in a tag that holds far fewer
 	src := file(id3Tag(3, frame))
-	_, err := readWTag(context.Background(), srOf(src), int64(len(src)))
+	_, err := readWTag(t.Context(), srOf(src), int64(len(src)))
 	if _, ok := errors.AsType[*types.CorruptedFileError](err); !ok {
 		t.Errorf("err = %v, want *CorruptedFileError", err)
 	}

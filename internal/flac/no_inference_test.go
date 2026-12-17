@@ -2,7 +2,6 @@ package flac
 
 import (
 	"bytes"
-	"context"
 	"testing"
 )
 
@@ -33,7 +32,7 @@ func TestParse_NoInference(t *testing.T) {
 				flacBlock(false, 0, streamInfoPayload(44100*10)),
 				flacBlock(true, 4, vorbisCommentPayload(tc.comments...)),
 			)
-			file, err := (&parser{}).Parse(context.Background(), bytes.NewReader(data), int64(len(data)), tc.path)
+			file, err := (&parser{}).Parse(t.Context(), bytes.NewReader(data), int64(len(data)), tc.path)
 			if err != nil {
 				t.Fatal(err)
 			}

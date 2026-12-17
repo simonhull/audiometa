@@ -265,7 +265,7 @@ func TestParse_Success(t *testing.T) {
 
 	// Parse the file
 	p := &parser{}
-	file, err := p.Parse(context.Background(), f, stat.Size(), tmpFile.Name())
+	file, err := p.Parse(t.Context(), f, stat.Size(), tmpFile.Name())
 	if err != nil {
 		t.Fatalf("Parse failed: %v", err)
 	}
@@ -334,7 +334,7 @@ func TestParse_InvalidMagic(t *testing.T) {
 
 	// Parse should fail
 	p := &parser{}
-	_, err = p.Parse(context.Background(), f, stat.Size(), tmpFile.Name())
+	_, err = p.Parse(t.Context(), f, stat.Size(), tmpFile.Name())
 	if err == nil {
 		t.Fatal("expected error for invalid magic, got nil")
 	}
@@ -375,7 +375,7 @@ func TestParse_EmptyTags(t *testing.T) {
 
 	// Parse should succeed
 	p := &parser{}
-	file, err := p.Parse(context.Background(), f, stat.Size(), tmpFile.Name())
+	file, err := p.Parse(t.Context(), f, stat.Size(), tmpFile.Name())
 	if err != nil {
 		t.Fatalf("Parse failed: %v", err)
 	}
@@ -423,7 +423,7 @@ func TestParseOpus_Success(t *testing.T) {
 
 	// Parse the file
 	p := &parser{}
-	file, err := p.Parse(context.Background(), f, stat.Size(), tmpFile.Name())
+	file, err := p.Parse(t.Context(), f, stat.Size(), tmpFile.Name())
 	if err != nil {
 		t.Fatalf("Parse failed: %v", err)
 	}
@@ -490,7 +490,7 @@ func TestParseOpus_BitrateEstimation(t *testing.T) {
 
 	// Parse the file
 	p := &parser{}
-	file, err := p.Parse(context.Background(), f, stat.Size(), tmpFile.Name())
+	file, err := p.Parse(t.Context(), f, stat.Size(), tmpFile.Name())
 	if err != nil {
 		t.Fatalf("Parse failed: %v", err)
 	}
@@ -555,7 +555,7 @@ func checkCodec(t *testing.T, data []byte, codec string, sampleRate int) {
 		t.Fatal(err)
 	}
 
-	file, err := (&parser{}).Parse(context.Background(), f, stat.Size(), tmpFile.Name())
+	file, err := (&parser{}).Parse(t.Context(), f, stat.Size(), tmpFile.Name())
 	if err != nil {
 		t.Fatalf("Parse failed: %v", err)
 	}
@@ -828,7 +828,7 @@ func TestParse_ChapterEndTimeUsesDuration(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			file, err := (&parser{}).Parse(context.Background(), bytes.NewReader(tc.data), int64(len(tc.data)), "test.ogg")
+			file, err := (&parser{}).Parse(t.Context(), bytes.NewReader(tc.data), int64(len(tc.data)), "test.ogg")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -859,7 +859,7 @@ func TestParseOpus_InformationalHeaderFieldsDoNotWarn(t *testing.T) {
 	binary.LittleEndian.PutUint32(data[i+12:], 44100)
 	binary.LittleEndian.PutUint16(data[i+16:], 256)
 
-	file, err := (&parser{}).Parse(context.Background(), bytes.NewReader(data), int64(len(data)), "test.opus")
+	file, err := (&parser{}).Parse(t.Context(), bytes.NewReader(data), int64(len(data)), "test.opus")
 	if err != nil {
 		t.Fatal(err)
 	}

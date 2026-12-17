@@ -2,7 +2,6 @@ package mp3
 
 import (
 	"bytes"
-	"context"
 	"slices"
 	"testing"
 
@@ -97,7 +96,7 @@ func TestID3v1Seed_InPlace(t *testing.T) {
 	padded := id3TagFlags(4, 0, 512, id3Frame(4, "TALB", latin1Text("V2 Album")))
 	src := append(append(slices.Clone(padded), audioBytes(4096)...), trailer...)
 	edits := editsFor(t, src, func(tg *types.Tags) { tg.Album = "X" })
-	p, err := (&writer{}).InPlacePatch(context.Background(), bytes.NewReader(src), int64(len(src)), edits)
+	p, err := (&writer{}).InPlacePatch(t.Context(), bytes.NewReader(src), int64(len(src)), edits)
 	if err != nil || p == nil || p.Off != 0 {
 		t.Fatalf("InPlacePatch = %+v, err %v; want a patch at 0", p, err)
 	}
@@ -114,7 +113,7 @@ func TestID3v1Seed_InPlace(t *testing.T) {
 	// Without padding the seeded frames do not fit.
 	tight := append(append(id3Tag(4, id3Frame(4, "TALB", latin1Text("V2 Album"))), audioBytes(4096)...), trailer...)
 	edits = editsFor(t, tight, func(tg *types.Tags) { tg.Album = "X" })
-	p, err = (&writer{}).InPlacePatch(context.Background(), bytes.NewReader(tight), int64(len(tight)), edits)
+	p, err = (&writer{}).InPlacePatch(t.Context(), bytes.NewReader(tight), int64(len(tight)), edits)
 	if err != nil || p != nil {
 		t.Fatalf("unpadded InPlacePatch = %+v, err = %v; want nil, nil", p, err)
 	}
@@ -125,7 +124,7 @@ func TestID3v1Seed_EmbeddedTagNeverSeeds(t *testing.T) {
 	tagOnly := id3Tag(4, id3Frame(4, "TALB", latin1Text("x")))
 	chunk := append(slices.Clone(tagOnly), id3v1Trailer("T1", "A1", "Al1", "2001", "c", 3)...)
 	edits := editsFor(t, append(slices.Clone(tagOnly), audioBytes(64)...), func(tg *types.Tags) { tg.Album = "Y" })
-	tag, err := EditEmbeddedTag(context.Background(), bytes.NewReader(chunk), int64(len(tagOnly)), edits)
+	tag, err := EditEmbeddedTag(t.Context(), bytes.NewReader(chunk), int64(len(tagOnly)), edits)
 	if err != nil {
 		t.Fatalf("EditEmbeddedTag: %v", err)
 	}

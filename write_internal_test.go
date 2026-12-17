@@ -361,7 +361,7 @@ func TestWriteTo_AudioEditsIgnored(t *testing.T) {
 func TestWriteTo_Canceled(t *testing.T) {
 	useWriter(t, &fakeWriter{})
 	f := openSample(t, sampleFLAC)
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 	if _, err := f.WriteToContext(ctx, io.Discard); !errors.Is(err, context.Canceled) {
 		t.Errorf("err = %v, want context.Canceled", err)

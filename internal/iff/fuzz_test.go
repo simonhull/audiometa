@@ -2,7 +2,6 @@ package iff
 
 import (
 	"bytes"
-	"context"
 	"os"
 	"path/filepath"
 	"testing"
@@ -33,7 +32,7 @@ func FuzzParseIFF(f *testing.F) {
 // preserved byte of the input.
 func fuzzFormat(t *testing.T, format types.Format, data []byte) {
 	t.Helper()
-	ctx, r, n := context.Background(), bytes.NewReader(data), int64(len(data))
+	ctx, r, n := t.Context(), bytes.NewReader(data), int64(len(data))
 	p, w := &parser{format: format}, &writer{format: format}
 	read, write := testbudget.For(testbudget.Read, format), testbudget.For(testbudget.Write, format)
 

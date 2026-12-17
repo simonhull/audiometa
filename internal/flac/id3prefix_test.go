@@ -31,7 +31,7 @@ func TestParse_ID3Prefix(t *testing.T) {
 	if len(f.Warnings) != 1 || !strings.Contains(f.Warnings[0].Message, want) {
 		t.Errorf("warnings = %v, want one containing %q", f.Warnings, want)
 	}
-	art, err := (&parser{}).ExtractArtwork(context.Background(), bytes.NewReader(src), int64(len(src)), "t.flac")
+	art, err := (&parser{}).ExtractArtwork(t.Context(), bytes.NewReader(src), int64(len(src)), "t.flac")
 	if err != nil || len(art) != 2 {
 		t.Errorf("ExtractArtwork = %d pictures, %v; want 2", len(art), err)
 	}
@@ -39,7 +39,7 @@ func TestParse_ID3Prefix(t *testing.T) {
 
 func TestWriter_KeepsID3Prefix(t *testing.T) {
 	t.Parallel()
-	ctx := context.Background()
+	ctx := t.Context()
 	prefix, plain := id3Prefix(), pictureFLAC()
 	src := slices.Concat(prefix, plain)
 	retitle := func(tg *types.Tags) { tg.Title = "New" }

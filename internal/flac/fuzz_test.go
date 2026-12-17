@@ -2,7 +2,6 @@ package flac
 
 import (
 	"bytes"
-	"context"
 	"os"
 	"path/filepath"
 	"testing"
@@ -25,10 +24,10 @@ func FuzzParseFLAC(f *testing.F) {
 		// Must not panic or hang on any input; errors are fine.
 		budget := testbudget.For(testbudget.Read, types.FormatFLAC)
 		testbudget.Check(t, budget, len(data), "Parse", func() {
-			_, _ = p.Parse(context.Background(), bytes.NewReader(data), int64(len(data)), "fuzz.flac")
+			_, _ = p.Parse(t.Context(), bytes.NewReader(data), int64(len(data)), "fuzz.flac")
 		})
 		testbudget.Check(t, budget, len(data), "ExtractArtwork", func() {
-			_, _ = p.ExtractArtwork(context.Background(), bytes.NewReader(data), int64(len(data)), "fuzz.flac")
+			_, _ = p.ExtractArtwork(t.Context(), bytes.NewReader(data), int64(len(data)), "fuzz.flac")
 		})
 	})
 }

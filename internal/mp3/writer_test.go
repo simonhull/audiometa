@@ -76,7 +76,7 @@ func TestWriter_InPlaceEqualsFullRewrite(t *testing.T) {
 	edits := editsFor(t, src, func(tg *types.Tags) { tg.Title = "Another title" })
 	full := writeBytes(t, src, edits)
 
-	p, err := (&writer{}).InPlacePatch(context.Background(), bytes.NewReader(src), int64(len(src)), edits)
+	p, err := (&writer{}).InPlacePatch(t.Context(), bytes.NewReader(src), int64(len(src)), edits)
 	if err != nil || p == nil {
 		t.Fatalf("InPlacePatch = %+v, err %v; want a patch", p, err)
 	}
@@ -95,7 +95,7 @@ func TestWriter_InPlaceNotOK(t *testing.T) {
 	}
 	for name, src := range tests {
 		edits := editsFor(t, src, func(tg *types.Tags) { tg.Title = "A title that does not fit in the old tag" })
-		p, err := (&writer{}).InPlacePatch(context.Background(), bytes.NewReader(src), int64(len(src)), edits)
+		p, err := (&writer{}).InPlacePatch(t.Context(), bytes.NewReader(src), int64(len(src)), edits)
 		if p != nil || err != nil {
 			t.Errorf("%s: InPlacePatch = %+v, err %v; want nil, nil", name, p, err)
 		}
@@ -119,7 +119,7 @@ func TestWriter_AudioDigest(t *testing.T) {
 		{"v2.4 footer", file(footer), len(footer), len(footer) + len(audioTail)},
 	}
 	for _, tt := range tests {
-		got, err := (&writer{}).AudioDigest(context.Background(), bytes.NewReader(tt.data), int64(len(tt.data)))
+		got, err := (&writer{}).AudioDigest(t.Context(), bytes.NewReader(tt.data), int64(len(tt.data)))
 		if err != nil {
 			t.Fatalf("%s: %v", tt.name, err)
 		}

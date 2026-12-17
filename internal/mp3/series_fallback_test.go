@@ -2,7 +2,6 @@ package mp3
 
 import (
 	"bytes"
-	"context"
 	"testing"
 )
 
@@ -32,7 +31,7 @@ func TestParse_NoInference(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			data := append(id3Tag(4, tc.frames...), mpegFrame...)
-			file, err := (&parser{}).Parse(context.Background(), bytes.NewReader(data), int64(len(data)), tc.path)
+			file, err := (&parser{}).Parse(t.Context(), bytes.NewReader(data), int64(len(data)), tc.path)
 			if err != nil {
 				t.Fatal(err)
 			}

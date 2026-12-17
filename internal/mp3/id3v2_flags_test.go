@@ -2,7 +2,6 @@ package mp3
 
 import (
 	"bytes"
-	"context"
 	"slices"
 	"strings"
 	"testing"
@@ -34,7 +33,7 @@ func parseTag(t *testing.T, data []byte) (*types.File, int64) {
 	t.Helper()
 	sr := binutil.NewSafeReader(bytes.NewReader(data), int64(len(data)), "x.mp3")
 	file := &types.File{}
-	n, err := parseID3v2(context.Background(), sr, file)
+	n, err := parseID3v2(t.Context(), sr, file)
 	if err != nil {
 		t.Fatal(err)
 	}

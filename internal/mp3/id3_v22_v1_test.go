@@ -2,7 +2,6 @@ package mp3
 
 import (
 	"bytes"
-	"context"
 	"slices"
 	"strings"
 	"testing"
@@ -101,7 +100,7 @@ func TestParse_ID3v22(t *testing.T) {
 func TestExtractArtwork_ID3v22(t *testing.T) {
 	t.Parallel()
 	data := append(v22Tag(), mpegFrame...)
-	art, err := (&parser{}).ExtractArtwork(context.Background(), bytes.NewReader(data), int64(len(data)), "t.mp3")
+	art, err := (&parser{}).ExtractArtwork(t.Context(), bytes.NewReader(data), int64(len(data)), "t.mp3")
 	if err != nil || len(art) != 1 {
 		t.Fatalf("artwork = %d, err %v", len(art), err)
 	}

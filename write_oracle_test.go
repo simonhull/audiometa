@@ -52,7 +52,7 @@ func optionalOggOracle(t *testing.T, name string) string {
 // A non-zero exit or any stderr output fails the test.
 func runOracle(t *testing.T, tool string, args ...string) []byte {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	ctx, cancel := context.WithTimeout(t.Context(), 60*time.Second)
 	defer cancel()
 	var stdout, stderr bytes.Buffer
 	cmd := exec.CommandContext(ctx, tool, args...)

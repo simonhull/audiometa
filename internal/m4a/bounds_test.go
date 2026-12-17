@@ -2,7 +2,6 @@ package m4a
 
 import (
 	"bytes"
-	"context"
 	"encoding/binary"
 	"errors"
 	"testing"
@@ -57,7 +56,7 @@ func TestParse_HugeExtendedAtomTerminates(t *testing.T) {
 
 	done := make(chan error, 1)
 	go func() {
-		_, err := (&parser{}).Parse(context.Background(), bytes.NewReader(data), int64(len(data)), "huge.m4a")
+		_, err := (&parser{}).Parse(t.Context(), bytes.NewReader(data), int64(len(data)), "huge.m4a")
 		done <- err
 	}()
 

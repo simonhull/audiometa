@@ -161,7 +161,7 @@ func FuzzWriteRoundTrip(f *testing.F) { //nolint:cyclop,gocyclo // the fuzz body
 		if len(data) > 1<<20 {
 			return
 		}
-		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 		defer cancel()
 
 		p, err := openReader(ctx, bytes.NewReader(data), int64(len(data)), "fuzz")

@@ -70,7 +70,7 @@ func TestParseAudiobookTags_Narrator(t *testing.T) {
 	ilstAtom, _ := readAtomHeader(sr, 0, int64(len(ilst)))
 
 	file := &types.File{}
-	err := parseAudiobookAndDerive(context.Background(), sr, ilstAtom, file)
+	err := parseAudiobookAndDerive(t.Context(), sr, ilstAtom, file)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -121,7 +121,7 @@ func TestParseAudiobookTags_FreeformByDataType(t *testing.T) {
 			ilstAtom, _ := readAtomHeader(sr, 0, int64(len(ilst)))
 
 			file := &types.File{}
-			if err := parseAudiobookAndDerive(context.Background(), sr, ilstAtom, file); err != nil {
+			if err := parseAudiobookAndDerive(t.Context(), sr, ilstAtom, file); err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
 			if got := file.Tags.Get(tt.rawKey); !slices.Equal(got, tt.wantRaw) {
@@ -143,7 +143,7 @@ func TestParseAudiobookTags_Series(t *testing.T) {
 	ilstAtom, _ := readAtomHeader(sr, 0, int64(len(ilst)))
 
 	file := &types.File{}
-	err := parseAudiobookAndDerive(context.Background(), sr, ilstAtom, file)
+	err := parseAudiobookAndDerive(t.Context(), sr, ilstAtom, file)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -169,7 +169,7 @@ func TestParseAudiobookTags_MultipleFields(t *testing.T) {
 	ilstAtom, _ := readAtomHeader(sr, 0, int64(len(ilst)))
 
 	file := &types.File{}
-	err := parseAudiobookAndDerive(context.Background(), sr, ilstAtom, file)
+	err := parseAudiobookAndDerive(t.Context(), sr, ilstAtom, file)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -198,7 +198,7 @@ func TestParseAudiobookTags_NoCustomAtoms(t *testing.T) {
 	ilstAtom, _ := readAtomHeader(sr, 0, int64(len(ilst)))
 
 	file := &types.File{}
-	err := parseAudiobookAndDerive(context.Background(), sr, ilstAtom, file)
+	err := parseAudiobookAndDerive(t.Context(), sr, ilstAtom, file)
 	// Should not error, just no audiobook tags extracted
 	if err != nil {
 		t.Errorf("expected no error, got %v", err)
@@ -218,7 +218,7 @@ func TestParseAudiobookTags_SeriesPartCaseInsensitive(t *testing.T) {
 	ilstAtom, _ := readAtomHeader(sr, 0, int64(len(ilst)))
 
 	file := &types.File{}
-	if err := parseAudiobookAndDerive(context.Background(), sr, ilstAtom, file); err != nil {
+	if err := parseAudiobookAndDerive(t.Context(), sr, ilstAtom, file); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if file.Tags.SeriesPart != "3" {
@@ -240,7 +240,7 @@ func TestParseAudiobookTags_NoInference(t *testing.T) {
 		Title:     "Foo Book 4",
 		Album:     "Foo Book 5",
 	}}
-	if err := parseAudiobookAndDerive(context.Background(), sr, ilstAtom, file); err != nil {
+	if err := parseAudiobookAndDerive(t.Context(), sr, ilstAtom, file); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if file.Tags.Narrator != "" || file.Tags.Series != "" || file.Tags.SeriesPart != "" {
@@ -263,7 +263,7 @@ func TestParseAudiobookTags_NonSeriesFreeformStaysRaw(t *testing.T) {
 			ilstAtom, _ := readAtomHeader(sr, 0, int64(len(ilst)))
 
 			file := &types.File{}
-			if err := parseAudiobookAndDerive(context.Background(), sr, ilstAtom, file); err != nil {
+			if err := parseAudiobookAndDerive(t.Context(), sr, ilstAtom, file); err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
 			if file.Tags.SeriesPart != "" {

@@ -2,7 +2,6 @@ package flac
 
 import (
 	"bytes"
-	"context"
 	"encoding/binary"
 	"testing"
 	"time"
@@ -55,7 +54,7 @@ const (
 
 func parseTestFLAC(t *testing.T, data []byte) *types.File {
 	t.Helper()
-	file, err := (&parser{}).Parse(context.Background(), bytes.NewReader(data), int64(len(data)), "test.flac")
+	file, err := (&parser{}).Parse(t.Context(), bytes.NewReader(data), int64(len(data)), "test.flac")
 	if err != nil {
 		t.Fatal(err)
 	}

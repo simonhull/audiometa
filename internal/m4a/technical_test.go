@@ -48,7 +48,7 @@ func TestParseTechnicalInfo_Duration(t *testing.T) {
 	moovAtom, _ := readAtomHeader(sr, 0, int64(len(moov)))
 
 	file := &types.File{}
-	err := parseTechnicalInfo(context.Background(), sr, moovAtom, file)
+	err := parseTechnicalInfo(t.Context(), sr, moovAtom, file)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -70,7 +70,7 @@ func TestParseTechnicalInfo_NonStandardTimescale(t *testing.T) {
 	moovAtom, _ := readAtomHeader(sr, 0, int64(len(moov)))
 
 	file := &types.File{}
-	err := parseTechnicalInfo(context.Background(), sr, moovAtom, file)
+	err := parseTechnicalInfo(t.Context(), sr, moovAtom, file)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -95,7 +95,7 @@ func TestParseTechnicalInfo_NoMvhd(t *testing.T) {
 	moovAtom, _ := readAtomHeader(sr, 0, int64(len(moov)))
 
 	file := &types.File{}
-	err := parseTechnicalInfo(context.Background(), sr, moovAtom, file)
+	err := parseTechnicalInfo(t.Context(), sr, moovAtom, file)
 	// Should not error, just leave duration as 0
 	if err != nil {
 		t.Errorf("expected no error for missing mvhd, got %v", err)
@@ -186,7 +186,7 @@ func parseMoovTech(t *testing.T, children ...[]byte) *types.File {
 		t.Fatal(err)
 	}
 	file := &types.File{}
-	if err := parseTechnicalInfo(context.Background(), sr, moovAtom, file); err != nil {
+	if err := parseTechnicalInfo(t.Context(), sr, moovAtom, file); err != nil {
 		t.Fatal(err)
 	}
 	return file

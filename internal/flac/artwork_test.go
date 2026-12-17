@@ -2,7 +2,6 @@ package flac
 
 import (
 	"bytes"
-	"context"
 	"encoding/binary"
 	"slices"
 	"strings"
@@ -28,7 +27,7 @@ func picturePayload(picType uint32, mime string, data []byte) []byte {
 
 func extractTestArtwork(t *testing.T, data []byte) []types.Artwork {
 	t.Helper()
-	art, err := (&parser{}).ExtractArtwork(context.Background(), bytes.NewReader(data), int64(len(data)), "t.flac")
+	art, err := (&parser{}).ExtractArtwork(t.Context(), bytes.NewReader(data), int64(len(data)), "t.flac")
 	if err != nil {
 		t.Fatal(err)
 	}
