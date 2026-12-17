@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## Unreleased
+
+### Changed
+
+- The `audiometa` command's release binaries are built with Go 1.27.5 (was 1.27.4). The library's API and behavior are unchanged, and it still needs Go 1.27.
+
 ## v0.16.0 — 2026-11-16
 
 ### Added
