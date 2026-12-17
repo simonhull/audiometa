@@ -24,9 +24,9 @@ const _Format_name = "UnknownFLACMP3M4AM4BOgg VorbisOpusWAVAIFF"
 var _Format_index = [...]uint8{0, 7, 11, 14, 17, 20, 30, 34, 37, 41}
 
 func (i Format) String() string {
-	idx := int(i) - 0
-	if i < 0 || idx >= len(_Format_index)-1 {
+	if i < 0 || i > 8 {
 		return "Format(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
+	idx := int64(i) - 0
 	return _Format_name[_Format_index[idx]:_Format_index[idx+1]]
 }

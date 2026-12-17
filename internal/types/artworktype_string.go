@@ -36,9 +36,9 @@ const _ArtworkType_name = "OtherFile icon (32x32 PNG)Other file iconFront coverB
 var _ArtworkType_index = [...]uint16{0, 5, 26, 41, 52, 62, 74, 96, 125, 141, 150, 164, 172, 192, 210, 226, 244, 270, 291, 303, 323, 348}
 
 func (i ArtworkType) String() string {
-	idx := int(i) - 0
-	if i < 0 || idx >= len(_ArtworkType_index)-1 {
+	if i < 0 || i > 20 {
 		return "ArtworkType(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
+	idx := int64(i) - 0
 	return _ArtworkType_name[_ArtworkType_index[idx]:_ArtworkType_index[idx+1]]
 }
