@@ -48,11 +48,12 @@ description = "govulncheck at the pinned version (needs network)"
 run = "govulncheck ./..."
 
 [tasks.write-gate]
-description = "Write gate: corpus round-trip, external oracles (ffmpeg, ffprobe, flac; ogginfo and opusinfo when installed) and 120 s write fuzzing"
+description = "Write gate: corpus round-trip, external oracles (ffmpeg, ffprobe, flac; ogginfo and opusinfo when installed) and 120 s write fuzzing. AUDIOMETA_ARTIFACTS=DIR keeps the files the oracles read"
 env = { AUDIOMETA_REQUIRE_ORACLES = "1" }
 run = [
   "go test -race -count=1 -run 'WriteRoundTrip|AudioDigest|Example' .",
-  "go test -race -count=1 -run 'WriteOracle' .",
+  "test -z \"${AUDIOMETA_ARTIFACTS:-}\" || mkdir -p \"$AUDIOMETA_ARTIFACTS\"",
+  "go test -race -count=1 -run 'WriteOracle' ${AUDIOMETA_ARTIFACTS:+-artifacts -outputdir=$AUDIOMETA_ARTIFACTS} .",
   "go test -run '^$' -fuzz '^FuzzWriteRoundTrip$' -fuzztime 120s .",
 ]
 
