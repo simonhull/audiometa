@@ -68,6 +68,7 @@ func id3v1Block(title, artist string) []byte {
 	copy(b, "TAG")
 	copy(b[3:], title)
 	copy(b[33:], artist)
+	b[127] = 255 // no genre
 	return b
 }
 
@@ -99,6 +100,8 @@ func TestTagSource_MP3Trailers(t *testing.T) {
 	t.Parallel()
 	sample := readTestdata(t, "testdata/sample.mp3")
 	v2 := src(audiometa.TagID3v2, 3, true)
+	genreOnly := id3v1Block("", "")
+	genreOnly[127] = 17
 	tests := []struct {
 		name  string
 		data  [][]byte
@@ -116,6 +119,12 @@ func TestTagSource_MP3Trailers(t *testing.T) {
 			"empty ID3v1 only supplies nothing",
 			[][]byte{stripID3v2(sample), id3v1Block("", "")},
 			[]audiometa.TagSource{src(audiometa.TagID3v1, 0, false)},
+			"",
+		},
+		{
+			"ID3v1 with only a genre is used",
+			[][]byte{stripID3v2(sample), genreOnly},
+			[]audiometa.TagSource{src(audiometa.TagID3v1, 0, true)},
 			"",
 		},
 		{

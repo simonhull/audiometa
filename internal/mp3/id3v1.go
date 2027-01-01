@@ -12,15 +12,16 @@ import (
 
 const id3v1Size = 128
 
-// id3v1Tag holds the text fields of an ID3v1 / ID3v1.1 trailer.
+// id3v1Tag holds the fields of an ID3v1 / ID3v1.1 trailer. Genre is the name
+// its genre byte gives, empty when the byte names none.
 type id3v1Tag struct {
-	Title, Artist, Album, Comment string
-	Year, Track                   int
+	Title, Artist, Album, Comment, Genre string
+	Year, Track                          int
 }
 
 // readID3v1 reads the ID3v1 trailer from the last 128 bytes of the file. The
-// genre byte is ignored. The trailer must be the last tag block: a "TAG" inside
-// an APEv2 or Lyrics3v2 tag at the end does not count.
+// trailer must be the last tag block: a "TAG" inside an APEv2 or Lyrics3v2 tag
+// at the end does not count.
 func readID3v1(sr *binutil.SafeReader, size int64) (id3v1Tag, bool) {
 	if size < id3v1Size {
 		return id3v1Tag{}, false
@@ -38,6 +39,7 @@ func readID3v1(sr *binutil.SafeReader, size int64) (id3v1Tag, bool) {
 		Artist: id3v1String(buf[33:63]),
 		Album:  id3v1String(buf[63:93]),
 		Year:   parseYear(id3v1String(buf[93:97])),
+		Genre:  id3v1GenreName(buf[127]),
 	}
 	if buf[125] == 0 && buf[126] != 0 { // ID3v1.1: track number in the last comment bytes
 		tag.Track = int(buf[126])
@@ -84,6 +86,9 @@ func id3v1Fills(t *types.Tags, tag id3v1Tag) []types.FieldEdit {
 	number(types.FieldYear, t.Year, tag.Year)
 	number(types.FieldTrackNumber, t.TrackNumber, tag.Track)
 	text(types.FieldComment, t.Comment, tag.Comment)
+	if len(t.Genres) == 0 && tag.Genre != "" {
+		fills = append(fills, types.FieldEdit{Field: types.FieldGenres, Values: []string{tag.Genre}})
+	}
 	return fills
 }
 
@@ -92,7 +97,7 @@ func applyID3v1(file *types.File, tag id3v1Tag) {
 	t := &file.Tags
 	for _, f := range id3v1Fills(t, tag) {
 		v := f.Values[0]
-		switch f.Field { //nolint:exhaustive // id3v1Fills yields only the six ID3v1 fields
+		switch f.Field { //nolint:exhaustive // id3v1Fills yields only the seven ID3v1 fields
 		case types.FieldTitle:
 			t.Title = v
 		case types.FieldArtist:
@@ -105,6 +110,8 @@ func applyID3v1(file *types.File, tag id3v1Tag) {
 			t.Year = atoi(v)
 		case types.FieldTrackNumber:
 			t.TrackNumber = atoi(v)
+		case types.FieldGenres:
+			t.Genres = f.Values
 		default:
 		}
 	}
@@ -117,12 +124,13 @@ func atoi(s string) int {
 }
 
 // encodeID3v1 returns the ID3v1 trailer that holds tags: title, artist,
-// album, year, comment and track number, each cut to its field width. Text is
-// ISO-8859-1, with '?' for a character outside it. A year outside 1900-2100
-// (the range the reader accepts) is left blank. A track number from 1 to 255
-// makes the tag ID3v1.1 and limits the comment to 28 bytes. The genre byte is
-// copied from old, the trailer being replaced.
-func encodeID3v1(tags *types.Tags, old [id3v1Size]byte) [id3v1Size]byte {
+// album, year, comment, track number and genre, each cut to its field width.
+// Text is ISO-8859-1, with '?' for a character outside it. A year outside
+// 1900-2100 (the range the reader accepts) is left blank. A track number from
+// 1 to 255 makes the tag ID3v1.1 and limits the comment to 28 bytes. The genre
+// byte names the first genre when it is an entry of the genre list, ignoring
+// case, and is 255 (no genre) otherwise.
+func encodeID3v1(tags *types.Tags) [id3v1Size]byte {
 	var b [id3v1Size]byte
 	copy(b[:3], "TAG")
 	putLatin1(b[3:33], tags.Title)
@@ -137,7 +145,12 @@ func encodeID3v1(tags *types.Tags, old [id3v1Size]byte) [id3v1Size]byte {
 	} else {
 		putLatin1(b[97:127], tags.Comment)
 	}
-	b[127] = old[127]
+	b[127] = id3v1NoGenre
+	if len(tags.Genres) > 0 {
+		if g, ok := id3v1GenreByte(tags.Genres[0]); ok {
+			b[127] = g
+		}
+	}
 	return b
 }
 

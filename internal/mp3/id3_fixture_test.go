@@ -76,7 +76,8 @@ func id3v22Frame(id string, payload []byte) []byte {
 }
 
 // id3v1Trailer builds a 128-byte ID3v1 tag. track == 0 writes the v1.0 30-byte
-// comment; otherwise the v1.1 layout with a track number.
+// comment; otherwise the v1.1 layout with a track number. The genre byte is
+// 255, no genre.
 func id3v1Trailer(title, artist, album, year, comment string, track byte) []byte {
 	b := make([]byte, id3v1Size)
 	copy(b, "TAG")
@@ -90,5 +91,6 @@ func id3v1Trailer(title, artist, album, year, comment string, track byte) []byte
 		copy(b[97:125], comment)
 		b[125], b[126] = 0, track
 	}
+	b[127] = id3v1NoGenre
 	return b
 }

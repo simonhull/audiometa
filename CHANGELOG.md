@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here.
 
+## Unreleased
+
+### Changed
+
+- MP3: the ID3v1 genre byte is read. When the reader falls back to the ID3v1 trailer, a byte from 0 to 191 fills `Genres` with its name from the ID3v1 list (0-79) and Winamp's extensions (80-191), spelled as ffprobe spells them except 133, `Afro-Punk`; 192 to 255 name no genre. A trailer that gives only a genre now counts as used in `File.TagSources`. A file whose tags come from ID3v1 gets the genre copied into its new or rewritten ID3v2 tag (`TCON`) with the other ID3v1 values.
+- MP3: `WithID3v1(ID3v1Update)` writes the genre byte from the edited tags instead of keeping the old one: the byte of the first genre when it is a list entry, ignoring case, and 255 (no genre) otherwise, so the trailer never names a genre the tags no longer hold.
+
 ## v0.16.1 — 2026-12-17
 
 ### Changed

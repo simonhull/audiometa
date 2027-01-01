@@ -2,6 +2,8 @@ package mp3
 
 import (
 	"bytes"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -11,9 +13,6 @@ import (
 
 func TestEncodeID3v1(t *testing.T) {
 	t.Parallel()
-	var old [id3v1Size]byte
-	old[127] = 17
-
 	yearNULs := func(t *testing.T, b [id3v1Size]byte) {
 		t.Helper()
 		if !bytes.Equal(b[93:97], make([]byte, 4)) {
@@ -98,17 +97,45 @@ func TestEncodeID3v1(t *testing.T) {
 			name: "empty tags",
 			tags: types.Tags{},
 			want: id3v1Tag{},
+			raw:  wantGenreByte(id3v1NoGenre),
+		},
+		{
+			name: "a genre of the list names its byte",
+			tags: types.Tags{Genres: []string{"Rock"}},
+			want: id3v1Tag{Genre: "Rock"},
+			raw:  wantGenreByte(17),
+		},
+		{
+			name: "a genre matches ignoring case",
+			tags: types.Tags{Genres: []string{"hard ROCK"}},
+			want: id3v1Tag{Genre: "Hard Rock"},
+			raw:  wantGenreByte(79),
+		},
+		{
+			name: "a Winamp extension names its byte",
+			tags: types.Tags{Genres: []string{"Psybient"}},
+			want: id3v1Tag{Genre: "Psybient"},
+			raw:  wantGenreByte(191),
+		},
+		{
+			name: "only the first genre counts",
+			tags: types.Tags{Genres: []string{"Indie Folk", "Rock"}},
+			want: id3v1Tag{},
+			raw:  wantGenreByte(id3v1NoGenre),
+		},
+		{
+			name: "a genre near a name is no genre",
+			tags: types.Tags{Genres: []string{"Rock "}},
+			want: id3v1Tag{},
+			raw:  wantGenreByte(id3v1NoGenre),
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			got := encodeID3v1(&tt.tags, old)
+			got := encodeID3v1(&tt.tags)
 			if string(got[:3]) != "TAG" {
 				t.Fatalf("trailer starts with %q, want TAG", got[:3])
-			}
-			if got[127] != 17 {
-				t.Errorf("genre = %d, want the old 17", got[127])
 			}
 			sr := binutil.NewSafeReader(bytes.NewReader(got[:]), id3v1Size, "")
 			dec, ok := readID3v1(sr, id3v1Size)
@@ -122,5 +149,73 @@ func TestEncodeID3v1(t *testing.T) {
 				tt.raw(t, got)
 			}
 		})
+	}
+}
+
+// wantGenreByte returns a check that the trailer's genre byte is want.
+func wantGenreByte(want byte) func(t *testing.T, b [id3v1Size]byte) {
+	return func(t *testing.T, b [id3v1Size]byte) {
+		t.Helper()
+		if b[127] != want {
+			t.Errorf("genre byte = %d, want %d", b[127], want)
+		}
+	}
+}
+
+func TestReadID3v1Genre(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		b    byte
+		want string
+	}{
+		{0, "Blues"},
+		{17, "Rock"},
+		{79, "Hard Rock"},
+		{80, "Folk"},
+		{133, "Afro-Punk"},
+		{191, "Psybient"},
+		{192, ""},
+		{254, ""},
+		{id3v1NoGenre, ""},
+	}
+	for _, tt := range tests {
+		t.Run(strconv.Itoa(int(tt.b)), func(t *testing.T) {
+			t.Parallel()
+			tr := id3v1Trailer("T", "A", "", "", "", 0)
+			tr[127] = tt.b
+			f := parseBytes(t, append(audioBytes(4096), tr...))
+			var want []string
+			if tt.want != "" {
+				want = []string{tt.want}
+			}
+			if !slices.Equal(f.Tags.Genres, want) {
+				t.Errorf("Genres = %q, want %q", f.Tags.Genres, want)
+			}
+		})
+	}
+}
+
+func TestID3v1GenresRoundTrip(t *testing.T) {
+	t.Parallel()
+	for i, name := range id3v1Genres {
+		if b, ok := id3v1GenreByte(name); !ok || int(b) != i {
+			t.Errorf("id3v1GenreByte(%q) = %d, %v; want %d", name, b, ok, i)
+		}
+		if got := id3v1GenreName(byte(i)); got != name {
+			t.Errorf("id3v1GenreName(%d) = %q, want %q", i, got, name)
+		}
+	}
+	if n := len(id3v1Genres); n != 192 {
+		t.Errorf("the list has %d genres, want 192", n)
+	}
+}
+
+func TestID3v1GenreFallsBehindID3v2(t *testing.T) {
+	t.Parallel()
+	tr := id3v1Trailer("", "", "", "", "", 0)
+	tr[127] = 17
+	src := append(append(id3Tag(4, id3Frame(4, "TCON", latin1Text("Jazz"))), audioBytes(4096)...), tr...)
+	if got := parseBytes(t, src).Tags.Genres; !slices.Equal(got, []string{"Jazz"}) {
+		t.Errorf("Genres = %q, want [Jazz]", got)
 	}
 }

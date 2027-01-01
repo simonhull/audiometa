@@ -192,7 +192,7 @@ func (w *writer) trailer(sr *binutil.SafeReader, end int64, edits *types.EditSet
 	case w.id3v1 == registry.ID3v1Remove:
 		return nil, true, nil
 	case w.id3v1 == registry.ID3v1Update && edits.Final != nil:
-		enc := encodeID3v1(edits.Final, old)
+		enc := encodeID3v1(edits.Final)
 		return enc[:], enc != old, nil
 	default:
 		return old[:], false, nil
