@@ -177,3 +177,24 @@ func TestID3v1Seed_DoesNotMutateEdits(t *testing.T) {
 		t.Errorf("edits.Fields changed: %v -> %v", before, edits.Fields)
 	}
 }
+
+func TestID3v1Seed_CarriesGenre(t *testing.T) {
+	t.Parallel()
+	src := v1Only()
+	src[len(src)-1] = 17
+	out := writeBytes(t, src, editsFor(t, src, func(tg *types.Tags) { tg.Title = "New" }))
+	f := parseBytes(t, out)
+	wantFrame(t, f, "TCON", "Rock")
+	wantFrame(t, f, "TIT2", "New")
+}
+
+func TestID3v1Seed_GenreEditWins(t *testing.T) {
+	t.Parallel()
+	src := v1Only()
+	src[len(src)-1] = 17
+	out := writeBytes(t, src, editsFor(t, src, func(tg *types.Tags) { tg.Genres = []string{"Shoegaze"} }))
+	wantFrame(t, parseBytes(t, out), "TCON", "Shoegaze")
+
+	out = writeBytes(t, src, editsFor(t, src, func(tg *types.Tags) { tg.Genres = nil }))
+	wantFrame(t, parseBytes(t, out), "TCON", "")
+}

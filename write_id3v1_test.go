@@ -104,7 +104,7 @@ func TestWriteID3v1_Update(t *testing.T) {
 	if title := trailerText(got, 3, 33); title != "Updated" {
 		t.Errorf("trailer title = %q, want Updated", title)
 	}
-	if got[127] != old[127] {
+	if got[127] != old[127] { // no genre before and after
 		t.Errorf("genre byte = %d, want the old %d", got[127], old[127])
 	}
 	if after := audioDigestOf(t, p); after != before {

@@ -434,7 +434,8 @@ func id3ChunkIsV22(data []byte) bool {
 
 // checkID3v1Trailer fails t when an MP3 that ended in an ID3v1 trailer no
 // longer ends in one that holds final's title, artist, album, comment, year
-// and track number, within the ID3v1 field widths. The expected values come
+// and track number, within the ID3v1 field widths, and no genre when final has
+// none. The expected values come
 // from this independent encoding of the format's rules, not from the writer.
 func checkID3v1Trailer(t *testing.T, format Format, data, out []byte, final *Tags) {
 	t.Helper()
@@ -468,6 +469,9 @@ func checkID3v1Trailer(t *testing.T, format Format, data, out []byte, final *Tag
 	}
 	if !bytes.Equal(tr[93:97], wantYear) {
 		t.Errorf("ID3v1 year = %q, want %q", tr[93:97], wantYear)
+	}
+	if len(final.Genres) == 0 && tr[127] != 255 {
+		t.Errorf("ID3v1 genre byte = %d with no genre, want 255", tr[127])
 	}
 }
 

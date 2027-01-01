@@ -61,7 +61,11 @@ const (
 	// ID3v1Update rewrites an existing ID3v1 trailer from the file's tags after
 	// the edit: title, artist, album, year, comment and track number, each cut
 	// to its ID3v1 field width, with characters outside Latin-1 replaced by '?'.
-	// The genre byte is kept. A file without an ID3v1 trailer does not get one.
+	// The genre byte names the first of Tags.Genres when it is, ignoring case,
+	// one of the 192 ID3v1 genres (the ID3v1 list and Winamp's extensions, as
+	// the reader names them); otherwise it is 255, no genre, so the trailer
+	// never names a genre the tags no longer hold. A file without an ID3v1
+	// trailer does not get one.
 	ID3v1Update = registry.ID3v1Update
 	// ID3v1Remove drops an existing ID3v1 trailer.
 	ID3v1Remove = registry.ID3v1Remove
